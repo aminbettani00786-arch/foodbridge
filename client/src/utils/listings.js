@@ -46,6 +46,30 @@ export function formatCountdown(expiryTime, nowMs = Date.now()) {
 }
 
 /**
+ * Formats compact remaining time as e.g. "1h 20m left" or "Expired".
+ */
+export function formatShortCountdown(expiryTime, nowMs = Date.now()) {
+  const expiryMs = Date.parse(expiryTime);
+  if (Number.isNaN(expiryMs)) return 'Unknown';
+
+  const diffMs = expiryMs - nowMs;
+  if (diffMs <= 0) return 'Expired';
+
+  const totalMinutes = Math.max(1, Math.floor(diffMs / 60000));
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = totalMinutes % 60;
+
+  if (days > 0) {
+    return hours > 0 ? `${days}d ${hours}h left` : `${days}d left`;
+  }
+  if (hours > 0) {
+    return minutes > 0 ? `${hours}h ${minutes}m left` : `${hours}h left`;
+  }
+  return `${minutes}m left`;
+}
+
+/**
  * Converts an ISO timestamp into a value suitable for <input type="datetime-local">.
  */
 export function toDateTimeLocalValue(isoString) {

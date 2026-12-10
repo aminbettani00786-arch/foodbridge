@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ProtectedRoute, ToastProvider } from './components/index.js';
 import { AuthProvider } from './context/AuthContext.jsx';
 import Browse from './pages/Browse.jsx';
@@ -10,10 +11,34 @@ import MyListings from './pages/MyListings.jsx';
 import Profile from './pages/Profile.jsx';
 import Signup from './pages/Signup.jsx';
 
+const ROUTE_TITLES = {
+  '/': 'FoodBridge — Fresh Surplus Food, Rescued for Communities',
+  '/login': 'Sign In | FoodBridge',
+  '/signup': 'Create Account | FoodBridge',
+  '/dashboard': 'Impact Dashboard | FoodBridge',
+  '/my-listings': 'My Listings | FoodBridge',
+  '/browse': 'Browse Surplus Food | FoodBridge',
+  '/my-claims': 'My Claims | FoodBridge',
+  '/profile': 'Account Profile | FoodBridge',
+};
+
+function DocumentTitleSync() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    document.title =
+      ROUTE_TITLES[pathname] ??
+      'FoodBridge — Fresh Surplus Food, Rescued for Communities';
+  }, [pathname]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <ToastProvider>
       <AuthProvider>
+        <DocumentTitleSync />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />

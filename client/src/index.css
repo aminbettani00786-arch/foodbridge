@@ -1,12 +1,39 @@
 @import "tailwindcss";
 
+:root {
+  --color-forest: #1F3D2B;
+  --color-forest-deep: #162B1E;
+  --color-leaf: #4C9A57;
+  --color-cream: #FAF5EA;
+  --color-cream-soft: #F3EBDA;
+  --color-ivory: #FFFDF8;
+  --color-saffron: #F2A33A;
+  --color-tomato: #E4572E;
+  --color-ink: #1B1B18;
+  --color-ink-muted: #57564E;
+  --color-linen: #E5DEC9;
+}
+
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
+  --color-forest: #1F3D2B;
+  --color-leaf: #4C9A57;
+  --color-cream: #FAF5EA;
+  --color-saffron: #F2A33A;
+  --color-tomato: #E4572E;
+  --color-ink: #1B1B18;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
   }
 
   dialog:modal {
@@ -14,10 +41,80 @@
   }
 
   dialog::backdrop {
-    background-color: rgb(15 23 42 / 0.5);
-    backdrop-filter: blur(4px);
+    background-color: rgb(27 27 24 / 0.5);
+    backdrop-filter: blur(6px);
     overflow: hidden;
     overscroll-behavior: contain;
+  }
+}
+
+.shadow-editorial {
+  box-shadow:
+    0 1px 2px rgb(31 61 43 / 0.04),
+    0 8px 24px -6px rgb(31 61 43 / 0.08);
+}
+
+.shadow-editorial-lg {
+  box-shadow:
+    0 4px 10px rgb(31 61 43 / 0.05),
+    0 20px 44px -12px rgb(31 61 43 / 0.14);
+}
+
+.bg-grain {
+  background-image: radial-gradient(rgb(31 61 43 / 0.045) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+.reveal-block {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes gentle-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-block {
+    transition:
+      opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal-block[data-visible="false"] {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .reveal-block[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .toast-enter {
+    animation: toast-slide-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .urgent-pulse {
+    animation: gentle-pulse 1.8s ease-in-out infinite;
   }
 }
 

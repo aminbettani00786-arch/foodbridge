@@ -1,80 +1,97 @@
+import {
+  AlertCircle,
+  BookmarkCheck,
+  CheckCircle2,
+  Clock,
+  Flame,
+  Leaf,
+  Sprout,
+  XCircle,
+} from 'lucide-react';
+
 const STATUS_CONFIG = {
   urgent: {
     label: 'Urgent',
-    classes: 'bg-red-50 text-red-700 border-red-200',
-    dot: 'bg-red-600',
+    classes: 'bg-[#E4572E]/14 text-[#B83B17] border-[#E4572E]/40',
+    Icon: Flame,
+    pulseDot: true,
   },
   soon: {
     label: 'Soon',
-    classes: 'bg-amber-50 text-amber-800 border-amber-200',
-    dot: 'bg-amber-500',
+    classes: 'bg-[#F2A33A]/20 text-[#8A5408] border-[#F2A33A]/45',
+    Icon: Clock,
   },
   fresh: {
     label: 'Fresh',
-    classes: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    dot: 'bg-emerald-600',
+    classes: 'bg-[#4C9A57]/15 text-[#1F3D2B] border-[#4C9A57]/35',
+    Icon: Leaf,
   },
   expired: {
     label: 'Expired',
-    classes: 'bg-slate-100 text-slate-700 border-slate-300',
-    dot: 'bg-slate-500',
+    classes: 'bg-[#E8E4DA] text-[#57564E] border-[#CFC9BA]',
+    Icon: XCircle,
   },
   available: {
     label: 'Available',
-    classes: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    dot: 'bg-emerald-600',
+    classes: 'bg-[#4C9A57]/16 text-[#1F3D2B] border-[#4C9A57]/40',
+    Icon: Sprout,
   },
   claimed: {
     label: 'Claimed',
-    classes: 'bg-sky-50 text-sky-800 border-sky-200',
-    dot: 'bg-sky-600',
+    classes: 'bg-[#F2A33A]/22 text-[#7D4B05] border-[#F2A33A]/50',
+    Icon: BookmarkCheck,
   },
   collected: {
     label: 'Collected',
-    classes: 'bg-teal-50 text-teal-800 border-teal-200',
-    dot: 'bg-teal-600',
+    classes: 'bg-[#E8E4DA] text-[#4E4C45] border-[#CFC9BA]',
+    Icon: CheckCircle2,
   },
   success: {
     label: 'Success',
-    classes: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    dot: 'bg-emerald-600',
+    classes: 'bg-[#4C9A57]/15 text-[#1F3D2B] border-[#4C9A57]/35',
+    Icon: CheckCircle2,
   },
   warning: {
-    label: 'Warning',
-    classes: 'bg-amber-50 text-amber-800 border-amber-200',
-    dot: 'bg-amber-500',
+    label: 'Notice',
+    classes: 'bg-[#F2A33A]/20 text-[#8A5408] border-[#F2A33A]/45',
+    Icon: AlertCircle,
   },
   danger: {
     label: 'Alert',
-    classes: 'bg-rose-50 text-rose-800 border-rose-200',
-    dot: 'bg-rose-600',
+    classes: 'bg-[#E4572E]/14 text-[#B83B17] border-[#E4572E]/40',
+    Icon: AlertCircle,
   },
   neutral: {
     label: 'Status',
-    classes: 'bg-slate-100 text-slate-700 border-slate-200',
-    dot: 'bg-slate-500',
+    classes: 'bg-[#E8E4DA] text-[#57564E] border-[#CFC9BA]',
+    Icon: Leaf,
   },
 };
 
 export default function StatusBadge({
   status = 'neutral',
   label,
-  showDot = true,
+  showIcon = true,
+  pulse = false,
   className = '',
 }) {
   const key = String(status).toLowerCase();
   const config = STATUS_CONFIG[key] ?? STATUS_CONFIG.neutral;
   const text = label ?? config.label;
+  const Icon = config.Icon;
+  const shouldPulse = pulse || config.pulseDot;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-tight ${config.classes} ${className}`.trim()}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-tight ${config.classes} ${className}`.trim()}
     >
-      {showDot ? (
+      {shouldPulse ? (
         <span
           aria-hidden="true"
-          className={`h-1.5 w-1.5 shrink-0 rounded-full ${config.dot}`}
+          className="urgent-pulse inline-block h-2 w-2 shrink-0 rounded-full bg-[#E4572E]"
         />
+      ) : showIcon ? (
+        <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
       ) : null}
       <span>{text}</span>
     </span>

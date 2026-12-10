@@ -1,8 +1,8 @@
 const VARIANT_CLASSES = {
-  default: 'bg-white border border-slate-200/90 text-slate-900 shadow-xs',
-  elevated: 'bg-white border border-slate-200/80 text-slate-900 shadow-lg shadow-slate-900/5',
-  tinted: 'bg-emerald-50/70 border border-emerald-200 text-emerald-950 shadow-xs',
-  dark: 'bg-emerald-950 border border-emerald-800/80 text-white shadow-sm',
+  default: 'bg-[#FFFDF8] border border-[#E5DEC9] text-[#1B1B18] shadow-editorial',
+  elevated: 'bg-white border border-[#E5DEC9] text-[#1B1B18] shadow-editorial-lg',
+  tinted: 'bg-[#F3EBDA] border border-[#DFD4BC] text-[#1B1B18] shadow-editorial',
+  forest: 'bg-[#1F3D2B] border border-[#2C543B] text-[#FAF5EA] shadow-editorial-lg',
 };
 
 const PADDING_CLASSES = {
@@ -24,12 +24,12 @@ export default function Card({
   const variantClass = VARIANT_CLASSES[variant] ?? VARIANT_CLASSES.default;
   const paddingClass = PADDING_CLASSES[padding] ?? PADDING_CLASSES.md;
   const hoverClass = hoverable
-    ? 'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-300/80'
+    ? 'transition-all duration-300 hover:-translate-y-1 hover:shadow-editorial-lg hover:border-[#4C9A57]/45'
     : '';
 
   return (
     <Component
-      className={`rounded-2xl ${variantClass} ${paddingClass} ${hoverClass} ${className}`.trim()}
+      className={`rounded-[20px] ${variantClass} ${paddingClass} ${hoverClass} ${className}`.trim()}
       {...props}
     >
       {children}

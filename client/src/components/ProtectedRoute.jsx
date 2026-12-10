@@ -8,7 +8,7 @@ export default function ProtectedRoute({ children, allowedRoles }) {
 
   if (loading && !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF5EA]">
         <Spinner size="lg" label="Restoring session..." />
       </div>
     );

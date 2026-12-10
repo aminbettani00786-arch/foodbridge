@@ -1,138 +1,78 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  ArrowRight,
+  Clock,
+  HandHeart,
+  Leaf,
+  MapPin,
+  PackageCheck,
+  PlusCircle,
+  Quote,
+  Search,
+  ShieldCheck,
+  Sprout,
+  Store,
+  UtensilsCrossed,
+} from 'lucide-react';
+import {
   Button,
   Card,
+  CountUpNumber,
   FoodBridgeLogo,
+  FoodImage,
   Navbar,
+  Reveal,
   Spinner,
   StatusBadge,
 } from '../components/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
-
-const WASTE_STATS = [
-  {
-    value: '~30%',
-    label: 'Global food supply lost or wasted',
-    detail:
-      'Roughly one-third of food produced worldwide never reaches a plate due to last-mile coordination gaps.',
-  },
-  {
-    value: '1.05B',
-    label: 'Tonnes discarded every year',
-    detail:
-      'Restaurants, bakeries, and grocers face daily surplus when demand fluctuates faster than inventory.',
-  },
-  {
-    value: '8–10%',
-    label: 'Of global greenhouse emissions',
-    detail:
-      'Edible food sent to landfills decomposes into methane, accelerating climate impact unnecessarily.',
-  },
-  {
-    value: '< 2 hrs',
-    label: 'Critical rescue window',
-    detail:
-      'Freshly prepared meals and baked goods lose viability quickly without real-time local matching.',
-  },
-];
-
-const FEATURES = [
-  {
-    title: 'Urgency-First Dispatch',
-    description:
-      'Listings under 2 hours are automatically flagged as urgent and ranked at the top so perishable food moves first.',
-    icon: (
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"
-      />
-    ),
-  },
-  {
-    title: 'One-Click Atomic Claims',
-    description:
-      'Verified community receivers lock a surplus batch in one tap, preventing double-bookings and wasted courier trips.',
-    icon: (
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-      />
-    ),
-  },
-  {
-    title: 'Area & Category Filters',
-    description:
-      'Search instantly across Cooked Meals, Bakery, Produce, Packaged Food, and Dairy filtered by neighborhood.',
-    icon: (
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"
-      />
-    ),
-  },
-  {
-    title: 'Verified Pickup Lifecycle',
-    description:
-      'Every donation moves cleanly from Available to Claimed to Collected so donors and kitchens stay aligned.',
-    icon: (
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"
-      />
-    ),
-  },
-  {
-    title: 'Role-Tailored Workspaces',
-    description:
-      'Streamlined dashboards give donors fast posting tools and give receivers a clear queue of active claims.',
-    icon: (
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6Zm9.75 0a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25Zm9.75 0a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"
-      />
-    ),
-  },
-  {
-    title: 'Live Impact Analytics',
-    description:
-      'Track total meals rescued, active pickups, and category distribution in real time for community reporting.',
-    icon: (
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"
-      />
-    ),
-  },
-];
+import { HERO_PHOTOS } from '../utils/foodImages.js';
+import { FOOD_CATEGORIES, formatCountdown } from '../utils/listings.js';
 
 const HOW_IT_WORKS = [
   {
-    step: '01',
-    role: 'For Donors',
-    title: 'List surplus in 30 seconds',
+    number: '01',
+    role: 'Donors',
+    title: 'Post surplus in thirty seconds',
     description:
-      'Restaurants, bakeries, and markets enter food title, category, quantity, pickup neighborhood, and expiry window.',
+      'Bistros, bakeries, and markets share what is left at the end of a shift—portions, pickup window, and neighborhood.',
+    Icon: PlusCircle,
   },
   {
-    step: '02',
-    role: 'For Receivers',
-    title: 'Browse & claim nearby batches',
+    number: '02',
+    role: 'Receivers',
+    title: 'Claim urgent batches first',
     description:
-      'Shelters and food pantries see urgency-sorted food listings in their area and reserve pickups with a single click.',
+      'Nearby shelters and pantries see time-sensitive items ranked at the top and lock a pickup with one tap—no phone tag.',
+    Icon: HandHeart,
   },
   {
-    step: '03',
+    number: '03',
     role: 'Verified Handoff',
-    title: 'Collect & log meals saved',
+    title: 'Collect warm food, log meals saved',
     description:
-      'Pickup teams collect before expiry, donors confirm handoff, and FoodBridge updates live community impact metrics.',
+      'Pickup drivers arrive before expiry, donors confirm collection, and every rescued meal updates community impact totals.',
+    Icon: PackageCheck,
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    quote:
+      'Before FoodBridge, trays of roasted vegetables and sourdough went into compost every Sunday night. Now Eastside Kitchen claims them in ten minutes flat.',
+    author: 'Elena Vance',
+    role: 'Head Baker, Golden Crust Bakery',
+    area: 'Midtown',
+    initials: 'EV',
+  },
+  {
+    quote:
+      'Seeing exact expiry countdowns changes everything for our volunteer drivers. We prioritize urgent pickups first and serve hot meals the same evening.',
+    author: 'Marcus Thorne',
+    role: 'Director, Eastside Community Kitchen',
+    area: 'Eastside',
+    initials: 'MT',
   },
 ];
 
@@ -140,38 +80,34 @@ const FALLBACK_FEED = [
   {
     id: 1,
     title: 'Roasted Vegetable Pasta Trays',
+    category: 'Cooked Meals',
     donor_name: 'Green Hearth Bistro',
     area: 'Downtown',
     quantity: '18 portions',
     urgency: 'urgent',
+    expiry_time: new Date(Date.now() + 75 * 60 * 1000).toISOString(),
   },
   {
     id: 2,
-    title: 'Assorted Sourdough & Baguettes',
+    title: 'Warm Rosemary Focaccia Loaves',
+    category: 'Bakery',
     donor_name: 'Golden Crust Bakery',
     area: 'Midtown',
-    quantity: '25 pieces',
+    quantity: '12 loaves',
     urgency: 'soon',
+    expiry_time: new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString(),
   },
   {
     id: 3,
-    title: 'Organic Whole Milk Cartons (1L)',
+    title: 'Heirloom Tomatoes & Bell Peppers',
+    category: 'Fruits and Vegetables',
     donor_name: 'Harbor Fresh Market',
     area: 'Harbor District',
-    quantity: '24 cartons',
+    quantity: '12 kg',
     urgency: 'fresh',
+    expiry_time: new Date(Date.now() + 20 * 60 * 60 * 1000).toISOString(),
   },
 ];
-
-function formatTimeLeft(expiryTime) {
-  const diffMs = Date.parse(expiryTime) - Date.now();
-  if (Number.isNaN(diffMs)) return null;
-  if (diffMs <= 0) return 'Expired';
-  const totalMinutes = Math.round(diffMs / 60000);
-  if (totalMinutes < 60) return `${totalMinutes}m left`;
-  const hours = Math.round(totalMinutes / 60);
-  return `${hours}h left`;
-}
 
 export default function Home() {
   const { isAuthenticated, user } = useAuth();
@@ -197,14 +133,8 @@ export default function Home() {
         ]);
 
         setServerOnline(healthRes.ok);
-
-        if (statsRes.ok) {
-          setStats(await statsRes.json());
-        }
-
-        if (listingsRes.ok) {
-          setListings(await listingsRes.json());
-        }
+        if (statsRes.ok) setStats(await statsRes.json());
+        if (listingsRes.ok) setListings(await listingsRes.json());
       } catch (error) {
         if (error.name === 'AbortError') return;
         setServerOnline(false);
@@ -230,378 +160,514 @@ export default function Home() {
     : '/signup?role=receiver';
 
   const previewListings = listings.length > 0 ? listings.slice(0, 3) : FALLBACK_FEED;
+  const featuredUrgent = previewListings[0];
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen bg-[#FAF5EA] text-[#1B1B18]">
       <Navbar />
 
       <main>
-        {/* Hero Section */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-emerald-50/75 via-white to-white pt-14 pb-20 sm:pt-20 sm:pb-28">
+        {/* Asymmetric Hero */}
+        <section className="relative overflow-hidden bg-grain pt-12 pb-20 sm:pt-16 sm:pb-28 lg:pt-20">
+          {/* Organic warm ambient shapes */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl"
-          >
-            <div className="mx-auto h-72 w-[48rem] rounded-full bg-gradient-to-tr from-emerald-200/50 via-teal-100/40 to-emerald-100/20 opacity-80" />
-          </div>
+            className="pointer-events-none absolute -top-24 right-0 -z-10 h-96 w-96 rounded-full bg-[#4C9A57]/12 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 -left-20 -z-10 h-80 w-80 rounded-full bg-[#F2A33A]/14 blur-3xl"
+          />
 
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+            {/* Left Copy */}
             <div className="lg:col-span-6">
-              <div className="mb-5 flex flex-wrap items-center gap-2.5">
-                <StatusBadge
-                  status={serverOnline === false ? 'warning' : 'available'}
-                  label={
-                    serverOnline === null
-                      ? 'Connecting to live network...'
-                      : serverOnline
-                        ? 'Live Surplus Rescue Network'
-                        : 'Surplus Food Rescue Platform'
-                  }
-                />
-                <span className="text-xs font-medium text-slate-500">
-                  For donors, kitchens &amp; shelters
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#DFD4BC] bg-[#FFFDF8] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#1F3D2B] shadow-xs">
+                <Sprout aria-hidden="true" className="h-3.5 w-3.5 text-[#4C9A57]" />
+                <span>
+                  {serverOnline
+                    ? 'Live Community Rescue Network'
+                    : 'Neighborhood Surplus Redistribution'}
                 </span>
               </div>
 
-              <h1 className="text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl lg:leading-[1.08]">
-                Turn surplus food into{' '}
-                <span className="text-emerald-700">timely community meals.</span>
+              <h1 className="font-display text-4xl font-bold tracking-tight text-[#1B1B18] sm:text-5xl lg:text-[3.75rem] lg:leading-[1.06]">
+                Good food belongs on tables,{' '}
+                <span className="italic text-[#4C9A57]">not</span> in landfills.
               </h1>
 
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
-                FoodBridge connects restaurants, bakeries, and grocers with nearby
-                charities in real time—prioritizing urgent pickups so fresh food
-                feeds people instead of filling landfills.
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#57564E] sm:text-xl">
+                FoodBridge pairs local kitchens, bakeries, and grocers with nearby
+                shelters in real time—routing fresh surplus before the clock runs
+                out.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <div className="mt-9 flex flex-wrap items-center gap-4">
                 <Button variant="primary" size="lg" to={donateTarget}>
                   Donate Food
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    className="h-5 w-5"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </Button>
                 <Button variant="outline" size="lg" to={findTarget}>
+                  <Search aria-hidden="true" className="h-4 w-4 text-[#4C9A57]" />
                   Find Food
                 </Button>
               </div>
 
-              <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-slate-200/80 pt-7">
-                <div>
-                  <dt className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                    Meals Saved
-                  </dt>
-                  <dd className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
-                    {stats.totalMealsSaved}+
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                    Active Surplus
-                  </dt>
-                  <dd className="mt-1 text-2xl font-bold tracking-tight text-emerald-700">
-                    {stats.activeListings}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                    Avg. Match
-                  </dt>
-                  <dd className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
-                    &lt; 15 min
-                  </dd>
-                </div>
-              </dl>
+              <ul className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[#E5DEC9] pt-6 text-sm text-[#57564E]">
+                <li className="inline-flex items-center gap-2">
+                  <Clock aria-hidden="true" className="h-4 w-4 text-[#4C9A57]" />
+                  Urgency-sorted pickups
+                </li>
+                <li className="inline-flex items-center gap-2">
+                  <ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#4C9A57]" />
+                  Verified local partners
+                </li>
+                <li className="inline-flex items-center gap-2">
+                  <Leaf aria-hidden="true" className="h-4 w-4 text-[#4C9A57]" />
+                  Zero platform fees
+                </li>
+              </ul>
             </div>
 
-            {/* Live Dispatch Preview Card */}
-            <div className="lg:col-span-6">
-              <Card
-                variant="elevated"
-                padding="none"
-                className="overflow-hidden border-slate-200/90"
-              >
-                <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-6 py-4">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500"
-                    />
-                    <span className="text-sm font-semibold text-slate-900">
-                      Live Surplus Dispatch
-                    </span>
-                  </div>
-                  <span className="text-xs font-medium text-slate-500">
-                    Sorted by urgency
-                  </span>
+            {/* Right Overlapping Food Photography Collage */}
+            <div className="relative mx-auto w-full max-w-lg lg:col-span-6 lg:max-w-none">
+              <div className="relative px-2 pt-4 pb-6 sm:px-8 sm:pt-6 sm:pb-12">
+                {/* Main Hero Photo */}
+                <div className="relative z-10 overflow-hidden rounded-[24px] border-4 border-[#FAF5EA] shadow-editorial-lg">
+                  <FoodImage
+                    src={HERO_PHOTOS.primary.src}
+                    alt={HERO_PHOTOS.primary.alt}
+                    fallbackColor={HERO_PHOTOS.primary.fallbackColor}
+                    fetchPriority="high"
+                    className="aspect-[4/3] w-full"
+                  />
                 </div>
 
-                <div className="divide-y divide-slate-100 px-6 py-2">
-                  {loadingFeed ? (
-                    <div className="flex items-center justify-center gap-3 py-14 text-sm text-slate-500">
-                      <Spinner size="sm" label="Loading live listings" />
-                      <span>Loading live surplus feed...</span>
+                {/* Overlapping Top-Right Produce Photo */}
+                <div className="absolute -top-2 right-0 z-20 hidden w-44 rotate-2 overflow-hidden rounded-[20px] border-4 border-[#FAF5EA] shadow-editorial-lg sm:block lg:w-48">
+                  <FoodImage
+                    src={HERO_PHOTOS.produce.src}
+                    alt={HERO_PHOTOS.produce.alt}
+                    fallbackColor={HERO_PHOTOS.produce.fallbackColor}
+                    fetchPriority="high"
+                    className="aspect-[4/3] w-full"
+                  />
+                </div>
+
+                {/* Overlapping Bottom-Left Bakery Photo */}
+                <div className="relative z-20 -mt-12 w-44 -rotate-2 overflow-hidden rounded-[20px] border-4 border-[#FAF5EA] shadow-editorial-lg sm:absolute sm:bottom-0 sm:left-0 sm:mt-0 sm:w-52">
+                  <FoodImage
+                    src={HERO_PHOTOS.bakery.src}
+                    alt={HERO_PHOTOS.bakery.alt}
+                    fallbackColor={HERO_PHOTOS.bakery.fallbackColor}
+                    className="aspect-[4/3] w-full"
+                  />
+                </div>
+
+                {/* Floating Live Rescue Pill */}
+                {featuredUrgent ? (
+                  <div className="relative z-30 mt-5 ml-auto w-full max-w-xs rounded-[20px] border border-[#E5DEC9] bg-[#FFFDF8]/95 p-4 shadow-editorial-lg backdrop-blur-md sm:absolute sm:right-2 sm:bottom-2 sm:mt-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <StatusBadge status={featuredUrgent.urgency || 'urgent'} />
+                      <span className="text-xs font-medium text-[#57564E]">
+                        {featuredUrgent.area}
+                      </span>
                     </div>
-                  ) : (
-                    previewListings.map((item) => {
-                      const timeLeft = item.expiry_time
-                        ? formatTimeLeft(item.expiry_time)
-                        : null;
-                      return (
-                        <div
-                          key={item.id}
-                          className="flex items-start justify-between gap-4 py-4"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-slate-900">
-                              {item.title}
-                            </p>
-                            <p className="mt-0.5 text-xs text-slate-500">
-                              {item.donor_name ?? 'Verified Donor'} · {item.area} ·{' '}
-                              <span className="font-medium text-slate-700">
-                                {item.quantity}
-                              </span>
-                            </p>
-                          </div>
-                          <div className="flex shrink-0 flex-col items-end gap-1">
-                            <StatusBadge status={item.urgency || 'fresh'} />
-                            {timeLeft ? (
-                              <span className="text-[11px] font-medium text-slate-500">
-                                {timeLeft}
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between border-t border-emerald-100 bg-emerald-50/60 px-6 py-3.5">
-                  <p className="text-xs font-medium text-emerald-900">
-                    {stats.claimedCount} claimed in transit · {stats.collectedCount}{' '}
-                    collected today
-                  </p>
-                  <Link
-                    to={findTarget}
-                    className="text-xs font-semibold text-emerald-800 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-                  >
-                    Browse all →
-                  </Link>
-                </div>
-              </Card>
-            </div>
-          </div>
-        </section>
-
-        {/* Problem Section */}
-        <section
-          id="problem"
-          className="bg-emerald-950 py-20 text-white sm:py-24"
-        >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">
-                The Problem
-              </p>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Edible food shouldn&apos;t spoil in backrooms while neighbors go
-                without.
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-emerald-100/80 sm:text-lg">
-                Food waste isn&apos;t a supply shortage—it&apos;s a timing and
-                visibility problem. Without a fast, structured channel, kitchens
-                discard safe surplus at closing time while nearby pantries remain
-                unaware.
-              </p>
-            </div>
-
-            <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {WASTE_STATS.map((stat) => (
-                <Card
-                  key={stat.label}
-                  variant="dark"
-                  className="bg-emerald-900/45 border-emerald-800/80"
-                >
-                  <p className="text-3xl font-extrabold tracking-tight text-emerald-300 sm:text-4xl">
-                    {stat.value}
-                  </p>
-                  <h3 className="mt-2 text-base font-semibold text-white">
-                    {stat.label}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-emerald-100/75">
-                    {stat.detail}
-                  </p>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Features Section */}
-        <section id="features" className="bg-white py-20 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-2xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-widest text-emerald-700">
-                Platform Capabilities
-              </p>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-                Built for speed when freshness matters most.
-              </h2>
-              <p className="mt-4 text-base text-slate-600 sm:text-lg">
-                Every workflow in FoodBridge is designed to get safe, surplus
-                inventory claimed and picked up before the clock runs out.
-              </p>
-            </div>
-
-            <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map((feature) => (
-                <Card key={feature.title} hoverable className="flex flex-col">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80">
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      className="h-6 w-6"
-                    >
-                      {feature.icon}
-                    </svg>
-                  </span>
-                  <h3 className="mt-5 text-lg font-semibold text-slate-950">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {feature.description}
-                  </p>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 3-Step How It Works */}
-        <section
-          id="how-it-works"
-          className="border-y border-emerald-100 bg-emerald-50/50 py-20 sm:py-24"
-        >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-widest text-emerald-700">
-                How It Works
-              </p>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-                From surplus kitchen tray to community table in three steps.
-              </h2>
-            </div>
-
-            <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
-              {HOW_IT_WORKS.map((item) => (
-                <Card key={item.step} className="relative flex flex-col bg-white">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-2xl font-bold text-emerald-700">
-                      {item.step}
-                    </span>
-                    <StatusBadge status="available" label={item.role} showDot={false} />
+                    <p className="mt-2 truncate font-display text-sm font-semibold text-[#1B1B18]">
+                      {featuredUrgent.title}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#57564E]">
+                      {featuredUrgent.quantity} ·{' '}
+                      {formatCountdown(featuredUrgent.expiry_time)}
+                    </p>
                   </div>
-                  <h3 className="mt-5 text-xl font-semibold text-slate-950">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                    {item.description}
-                  </p>
-                </Card>
-              ))}
+                ) : null}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Bottom CTA */}
-        <section className="bg-white py-20 sm:py-24">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <Card
-              variant="tinted"
-              padding="lg"
-              className="flex flex-col items-start justify-between gap-8 border-emerald-200 sm:flex-row sm:items-center"
-            >
-              <div className="max-w-xl">
-                <h2 className="text-2xl font-bold tracking-tight text-emerald-950 sm:text-3xl">
-                  Ready to rescue surplus food in your neighborhood?
-                </h2>
-                <p className="mt-2 text-base text-emerald-900/80">
-                  Join local restaurants, bakeries, and community pantries already
-                  moving fresh meals through FoodBridge.
+        {/* Live Stats Strip with Count-Up Numbers */}
+        <section
+          aria-label="Live impact numbers"
+          className="border-y border-[#E5DEC9] bg-[#F3EBDA]/85 py-12"
+        >
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
+            <Reveal className="flex items-center gap-4">
+              <span className="inline-flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#1F3D2B] text-[#FAF5EA] shadow-editorial">
+                <UtensilsCrossed aria-hidden="true" className="h-6 w-6" />
+              </span>
+              <div>
+                <p className="font-display text-3xl font-bold tracking-tight text-[#1F3D2B] sm:text-4xl">
+                  <CountUpNumber target={stats.totalMealsSaved || 46} suffix="+" />
+                </p>
+                <p className="text-sm font-medium text-[#57564E]">
+                  Meals rescued from waste
                 </p>
               </div>
-              <div className="flex shrink-0 flex-wrap gap-3">
-                <Button variant="primary" size="lg" to={donateTarget}>
-                  Donate Food
-                </Button>
-                <Button variant="outline" size="lg" to={findTarget}>
-                  Find Food
+            </Reveal>
+
+            <Reveal delayMs={90} className="flex items-center gap-4">
+              <span className="inline-flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#4C9A57] text-white shadow-editorial">
+                <Store aria-hidden="true" className="h-6 w-6" />
+              </span>
+              <div>
+                <p className="font-display text-3xl font-bold tracking-tight text-[#1F3D2B] sm:text-4xl">
+                  <CountUpNumber target={28} suffix="+" />
+                </p>
+                <p className="text-sm font-medium text-[#57564E]">
+                  Kitchens, bakeries &amp; pantries
+                </p>
+              </div>
+            </Reveal>
+
+            <Reveal delayMs={180} className="flex items-center gap-4">
+              <span className="inline-flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#F2A33A] text-[#1B1B18] shadow-editorial">
+                <MapPin aria-hidden="true" className="h-6 w-6" />
+              </span>
+              <div>
+                <p className="font-display text-3xl font-bold tracking-tight text-[#1F3D2B] sm:text-4xl">
+                  <CountUpNumber target={6} />
+                </p>
+                <p className="text-sm font-medium text-[#57564E]">
+                  Connected city neighborhoods
+                </p>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* How It Works (01 02 03) */}
+        <section id="how-it-works" className="py-20 sm:py-28">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Reveal className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#4C9A57]">
+                How It Works
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#1B1B18] sm:text-4xl lg:text-5xl">
+                Three calm steps from closing-time surplus to warm supper.
+              </h2>
+            </Reveal>
+
+            <div className="mt-14 grid grid-cols-1 gap-7 lg:grid-cols-3">
+              {HOW_IT_WORKS.map((step, index) => {
+                const Icon = step.Icon;
+                return (
+                  <Reveal key={step.number} delayMs={index * 100}>
+                    <Card hoverable className="flex h-full flex-col justify-between p-7">
+                      <div>
+                        <div className="flex items-start justify-between gap-4">
+                          <span className="font-display text-5xl font-bold tracking-tight text-[#4C9A57]/35 sm:text-6xl">
+                            {step.number}
+                          </span>
+                          <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FAF5EA] text-[#1F3D2B] ring-1 ring-[#E5DEC9]">
+                            <Icon aria-hidden="true" className="h-5 w-5" />
+                          </span>
+                        </div>
+                        <p className="mt-5 text-xs font-bold uppercase tracking-wider text-[#9A5E08]">
+                          {step.role}
+                        </p>
+                        <h3 className="mt-1.5 font-display text-2xl font-semibold text-[#1B1B18]">
+                          {step.title}
+                        </h3>
+                        <p className="mt-3 text-base leading-relaxed text-[#57564E]">
+                          {step.description}
+                        </p>
+                      </div>
+                    </Card>
+                  </Reveal>
+                );
+              })}
+            </div>
+
+            {/* Live Surplus Preview Strip */}
+            <Reveal className="mt-16">
+              <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h3 className="font-display text-2xl font-semibold text-[#1B1B18]">
+                    Freshly listed right now
+                  </h3>
+                  <p className="mt-1 text-sm text-[#57564E]">
+                    Sorted automatically with urgent items first.
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" to={findTarget}>
+                  Explore all surplus
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </Button>
               </div>
-            </Card>
+
+              {loadingFeed ? (
+                <Card className="flex items-center justify-center gap-3 py-14">
+                  <Spinner size="md" label="Loading live listings" />
+                  <span className="text-sm text-[#57564E]">
+                    Fetching active neighborhood listings...
+                  </span>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                  {previewListings.map((item) => {
+                    const isUrgent = item.urgency === 'urgent';
+                    return (
+                      <Card
+                        key={item.id}
+                        padding="none"
+                        hoverable
+                        className="flex flex-col overflow-hidden"
+                      >
+                        <div className="relative p-3 pb-0">
+                          <FoodImage
+                            category={item.category}
+                            alt={item.title}
+                            className="aspect-[16/10] w-full rounded-[16px]"
+                          />
+                          <div className="absolute top-6 right-6">
+                            <StatusBadge status={item.urgency || 'fresh'} />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-1 flex-col justify-between p-5">
+                          <div>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-[#4C9A57]">
+                              {item.category}
+                            </p>
+                            <h4 className="mt-1 font-display text-lg font-semibold text-[#1B1B18]">
+                              {item.title}
+                            </h4>
+                            <p className="mt-1.5 text-sm text-[#57564E]">
+                              {item.donor_name ?? 'Local Partner'} · {item.area}
+                            </p>
+                          </div>
+
+                          <div className="mt-4 flex items-center justify-between border-t border-[#E5DEC9] pt-3.5 text-xs">
+                            <span className="font-semibold text-[#1B1B18]">
+                              {item.quantity}
+                            </span>
+                            <span
+                              className={
+                                isUrgent
+                                  ? 'font-semibold text-[#E4572E]'
+                                  : 'font-medium text-[#57564E]'
+                              }
+                            >
+                              {formatCountdown(item.expiry_time)}
+                            </span>
+                          </div>
+                        </div>
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
+            </Reveal>
+          </div>
+        </section>
+
+        {/* Problem Section with ONE Bold Statistic */}
+        <section
+          id="problem"
+          className="relative overflow-hidden bg-[#1F3D2B] py-20 text-[#FAF5EA] sm:py-28"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-32 right-0 h-96 w-96 rounded-full bg-[#4C9A57]/20 blur-3xl"
+          />
+
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Reveal className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#F2A33A]">
+                  Why It Matters
+                </p>
+                <p className="mt-4 font-display text-7xl font-bold tracking-tight text-[#F2A33A] sm:text-8xl lg:text-[7.5rem] lg:leading-none">
+                  1/3
+                </p>
+              </div>
+
+              <div className="lg:col-span-7">
+                <h2 className="font-display text-3xl font-bold tracking-tight text-[#FAF5EA] sm:text-4xl lg:text-5xl">
+                  One-third of all food produced never reaches a plate.
+                </h2>
+                <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#FAF5EA]/80">
+                  Good food rarely goes to waste because nobody wants it—it spoils
+                  because kitchens and shelters don&apos;t share a live window.
+                  Giving teams clarity on what&apos;s fresh and expiring nearby turns
+                  end-of-day surplus into reliable community meals.
+                </p>
+              </div>
+            </Reveal>
+
+            {/* 5 Category Photography Strip */}
+            <Reveal className="mt-16 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {FOOD_CATEGORIES.map((category) => (
+                <div
+                  key={category}
+                  className="group overflow-hidden rounded-[20px] border border-white/15 bg-[#162B1E]/80 p-2.5 transition-transform duration-300 hover:-translate-y-1"
+                >
+                  <FoodImage
+                    category={category}
+                    className="aspect-[4/3] w-full rounded-[14px]"
+                    imgClassName="transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <p className="mt-2.5 px-1 pb-1 text-center font-display text-sm font-semibold text-[#FAF5EA]">
+                    {category}
+                  </p>
+                </div>
+              ))}
+            </Reveal>
+          </div>
+        </section>
+
+        {/* Testimonial Section */}
+        <section id="stories" className="py-20 sm:py-28">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Reveal className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#4C9A57]">
+                From Local Partners
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#1B1B18] sm:text-4xl">
+                Trusted by neighborhood kitchens and pantries.
+              </h2>
+            </Reveal>
+
+            <div className="mt-12 grid grid-cols-1 gap-7 lg:grid-cols-2">
+              {TESTIMONIALS.map((item, idx) => (
+                <Reveal key={item.author} delayMs={idx * 110}>
+                  <Card variant="tinted" className="flex h-full flex-col justify-between p-8">
+                    <div>
+                      <Quote
+                        aria-hidden="true"
+                        className="h-8 w-8 text-[#F2A33A]"
+                      />
+                      <blockquote className="mt-4 font-display text-xl leading-relaxed text-[#1B1B18] sm:text-2xl">
+                        &ldquo;{item.quote}&rdquo;
+                      </blockquote>
+                    </div>
+
+                    <div className="mt-8 flex items-center gap-3.5 border-t border-[#DFD4BC] pt-5">
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#1F3D2B] font-display text-sm font-bold text-[#FAF5EA]">
+                        {item.initials}
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold text-[#1B1B18]">
+                          {item.author}
+                        </p>
+                        <p className="text-xs text-[#57564E]">
+                          {item.role} · {item.area}
+                        </p>
+                      </div>
+                    </div>
+                  </Card>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Strong CTA Band */}
+        <section className="pb-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Reveal>
+              <div className="relative overflow-hidden rounded-[28px] bg-[#1F3D2B] px-6 py-14 text-[#FAF5EA] shadow-editorial-lg sm:px-12 sm:py-16">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-16 -bottom-20 h-72 w-72 rounded-full bg-[#4C9A57]/25"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-20 right-44 h-44 w-44 rounded-full bg-[#F2A33A]/20"
+                />
+
+                <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+                  <div className="max-w-2xl">
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#F2A33A]">
+                      Join the Network
+                    </p>
+                    <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+                      Have surplus food tonight, or a kitchen ready to receive?
+                    </h2>
+                    <p className="mt-4 text-base text-[#FAF5EA]/80 sm:text-lg">
+                      Create an account in under a minute and start routing fresh
+                      food across your neighborhood.
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 flex-wrap gap-3.5">
+                    <Button variant="accent" size="lg" to={donateTarget}>
+                      Donate Food
+                      <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      to={findTarget}
+                      className="border-[#FAF5EA]/30 bg-[#FAF5EA] text-[#1F3D2B] hover:bg-white"
+                    >
+                      Find Food
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800 bg-slate-950 text-slate-300">
+      {/* Clean Footer */}
+      <footer className="border-t border-[#2B4F39] bg-[#162B1E] text-[#FAF5EA]/80">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
             <div className="md:col-span-5">
-              <div className="flex items-center gap-2.5 text-white">
-                <FoodBridgeLogo className="h-8 w-8" />
-                <span className="text-lg font-bold tracking-tight">
-                  Food<span className="text-emerald-400">Bridge</span>
+              <div className="flex items-center gap-3 text-[#FAF5EA]">
+                <FoodBridgeLogo className="h-9 w-9" />
+                <span className="font-display text-xl font-bold tracking-tight">
+                  FoodBridge
                 </span>
               </div>
-              <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
-                Connecting surplus commercial food with verified community kitchens
-                and shelters before quality expires.
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#FAF5EA]/80">
+                A community-first surplus food platform connecting kitchens,
+                bakeries, and grocers with local shelters before freshness fades.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
-                  Platform
+                <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-[#F2A33A]">
+                  Explore
                 </h3>
                 <ul className="mt-4 space-y-2.5 text-sm">
                   <li>
-                    <a href="#problem" className="hover:text-emerald-400">
-                      The Problem
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#features" className="hover:text-emerald-400">
-                      Features
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#how-it-works" className="hover:text-emerald-400">
+                    <a
+                      href="#how-it-works"
+                      className="rounded-md text-[#FAF5EA]/85 transition-colors hover:text-[#FAF5EA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2A33A]"
+                    >
                       How It Works
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="#problem"
+                      className="rounded-md text-[#FAF5EA]/85 transition-colors hover:text-[#FAF5EA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2A33A]"
+                    >
+                      Why It Matters
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="#stories"
+                      className="rounded-md text-[#FAF5EA]/85 transition-colors hover:text-[#FAF5EA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2A33A]"
+                    >
+                      Partner Stories
                     </a>
                   </li>
                 </ul>
               </div>
 
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
+                <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-[#F2A33A]">
                   Categories
                 </h3>
-                <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
+                <ul className="mt-4 space-y-2.5 text-sm text-[#FAF5EA]/80">
                   <li>Cooked Meals</li>
                   <li>Bakery</li>
                   <li>Fruits &amp; Vegetables</li>
@@ -610,22 +676,31 @@ export default function Home() {
               </div>
 
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
+                <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-[#F2A33A]">
                   Account
                 </h3>
                 <ul className="mt-4 space-y-2.5 text-sm">
                   <li>
-                    <Link to="/login" className="hover:text-emerald-400">
+                    <Link
+                      to="/login"
+                      className="rounded-md text-[#FAF5EA]/85 transition-colors hover:text-[#FAF5EA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2A33A]"
+                    >
                       Log in
                     </Link>
                   </li>
                   <li>
-                    <Link to="/signup" className="hover:text-emerald-400">
+                    <Link
+                      to="/signup"
+                      className="rounded-md text-[#FAF5EA]/85 transition-colors hover:text-[#FAF5EA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2A33A]"
+                    >
                       Sign up
                     </Link>
                   </li>
                   <li>
-                    <Link to={donateTarget} className="hover:text-emerald-400">
+                    <Link
+                      to={donateTarget}
+                      className="rounded-md text-[#FAF5EA]/85 transition-colors hover:text-[#FAF5EA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2A33A]"
+                    >
                       Donate Surplus
                     </Link>
                   </li>
@@ -634,18 +709,18 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-slate-800/80 pt-8 text-xs text-slate-500 sm:flex-row sm:items-center">
-            <p>© {new Date().getFullYear()} FoodBridge. Built to eliminate edible food waste.</p>
-            <p className="inline-flex items-center gap-2 text-slate-400">
+          <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-8 text-xs text-[#FAF5EA]/75 sm:flex-row sm:items-center">
+            <p>© {new Date().getFullYear()} FoodBridge. Crafted for zero edible food waste.</p>
+            <p className="inline-flex items-center gap-2 text-[#FAF5EA]/85">
               <span
                 aria-hidden="true"
                 className={`h-2 w-2 rounded-full ${
-                  serverOnline ? 'bg-emerald-400' : 'bg-amber-400'
+                  serverOnline ? 'bg-[#4C9A57]' : 'bg-[#F2A33A]'
                 }`}
               />
               {serverOnline
-                ? 'API & SQLite database connected'
-                : 'API status checking'}
+                ? 'Live API & database connected'
+                : 'Connecting to FoodBridge API'}
             </p>
           </div>
         </div>

@@ -1,40 +1,41 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import Button from './Button.jsx';
 import StatusBadge from './StatusBadge.jsx';
 import { useToast } from './Toast.jsx';
 
-export function FoodBridgeLogo({ className = 'h-8 w-8' }) {
+export function FoodBridgeLogo({ className = 'h-9 w-9' }) {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 36 36"
+      viewBox="0 0 40 40"
       fill="none"
       className={className}
     >
-      <rect width="36" height="36" rx="10" className="fill-emerald-700" />
+      <rect width="40" height="40" rx="12" fill="#1F3D2B" />
       <path
-        d="M9 22c0-4.97 4.03-9 9-9s9 4.03 9 9"
-        stroke="white"
+        d="M9.5 25c0-5.8 4.7-10.5 10.5-10.5S30.5 19.2 30.5 25"
+        stroke="#FAF5EA"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M14 25c0-3.31 2.69-6 6-6s6 2.69 6 6"
+        stroke="#4C9A57"
         strokeWidth="2.4"
         strokeLinecap="round"
       />
-      <path
-        d="M12.5 22c0-3.04 2.46-5.5 5.5-5.5s5.5 2.46 5.5 5.5"
-        stroke="#A7F3D0"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <circle cx="18" cy="23.5" r="2" fill="white" />
+      <circle cx="20" cy="25.5" r="2.5" fill="#F2A33A" />
     </svg>
   );
 }
 
 const PUBLIC_LINKS = [
-  { label: 'The Problem', href: '/#problem' },
-  { label: 'Features', href: '/#features' },
   { label: 'How It Works', href: '/#how-it-works' },
+  { label: 'Why It Matters', href: '/#problem' },
+  { label: 'Stories', href: '/#stories' },
 ];
 
 const DONOR_LINKS = [
@@ -72,16 +73,16 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-[#E5DEC9]/80 bg-[#FAF5EA]/82 backdrop-blur-md">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
           onClick={closeMobile}
-          className="inline-flex items-center gap-2.5 rounded-lg text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+          className="inline-flex items-center gap-3 rounded-xl text-[#1B1B18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3D2B]"
         >
-          <FoodBridgeLogo className="h-8 w-8" />
-          <span className="text-lg font-bold tracking-tight">
-            Food<span className="text-emerald-700">Bridge</span>
+          <FoodBridgeLogo className="h-9 w-9" />
+          <span className="font-display text-xl font-bold tracking-tight text-[#1F3D2B]">
+            FoodBridge
           </span>
         </Link>
 
@@ -93,10 +94,10 @@ export default function Navbar() {
                   <NavLink
                     to={item.to}
                     className={({ isActive }) =>
-                      `rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+                      `rounded-xl px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3D2B] ${
                         isActive
-                          ? 'bg-emerald-50 text-emerald-800 underline decoration-emerald-600 decoration-2 underline-offset-4'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+                          ? 'bg-[#1F3D2B]/10 font-semibold text-[#1F3D2B] underline decoration-[#4C9A57] decoration-2 underline-offset-4'
+                          : 'text-[#57564E] hover:bg-[#EFE8D8] hover:text-[#1B1B18]'
                       }`
                     }
                   >
@@ -105,7 +106,7 @@ export default function Navbar() {
                 ) : (
                   <a
                     href={item.href}
-                    className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                    className="rounded-xl px-3.5 py-2 text-sm font-medium text-[#57564E] transition-colors hover:bg-[#EFE8D8] hover:text-[#1B1B18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3D2B]"
                   >
                     {item.label}
                   </a>
@@ -116,17 +117,18 @@ export default function Navbar() {
 
           {isAuthenticated ? (
             <div className="hidden items-center gap-3 md:flex">
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
-                <span className="max-w-36 truncate text-xs font-semibold text-slate-800">
+              <div className="flex items-center gap-2 rounded-2xl border border-[#DFD4BC] bg-[#FFFDF8] px-3 py-1.5 shadow-xs">
+                <span className="max-w-36 truncate text-xs font-semibold text-[#1B1B18]">
                   {user.name}
                 </span>
                 <StatusBadge
                   status={user.role === 'donor' ? 'available' : 'claimed'}
                   label={user.role === 'donor' ? 'Donor' : 'Receiver'}
-                  showDot={false}
+                  showIcon={false}
                 />
               </div>
               <Button variant="outline" size="sm" onClick={handleLogout}>
+                <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
                 Log out
               </Button>
             </div>
@@ -136,7 +138,7 @@ export default function Navbar() {
                 Log in
               </Button>
               <Button variant="primary" size="sm" to="/signup">
-                Sign up
+                Get Started
               </Button>
             </div>
           )}
@@ -147,20 +149,12 @@ export default function Navbar() {
             aria-controls="mobile-nav-panel"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#DFD4BC] bg-[#FFFDF8] text-[#1B1B18] transition-colors hover:bg-[#EFE8D8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3D2B] md:hidden"
           >
             {mobileOpen ? (
-              <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5">
-                <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
-              </svg>
+              <X aria-hidden="true" className="h-5 w-5" />
             ) : (
-              <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5">
-                <path
-                  fillRule="evenodd"
-                  d="M2 4.75A.75.75 0 0 1 2.75 4h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 4.75Zm0 5A.75.75 0 0 1 2.75 9h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 9.75Zm0 5a.75.75 0 0 1 .75-.75h14.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75Z"
-                  clipRule="evenodd"
-                />
-              </svg>
+              <Menu aria-hidden="true" className="h-5 w-5" />
             )}
           </button>
         </nav>
@@ -169,17 +163,17 @@ export default function Navbar() {
       {mobileOpen ? (
         <div
           id="mobile-nav-panel"
-          className="border-t border-slate-200 bg-white px-4 py-4 md:hidden"
+          className="border-t border-[#E5DEC9] bg-[#FAF5EA]/95 px-4 py-4 backdrop-blur-md md:hidden"
         >
           {isAuthenticated ? (
-            <div className="mb-3 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-              <span className="truncate text-sm font-semibold text-slate-900">
+            <div className="mb-3 flex items-center justify-between rounded-2xl border border-[#DFD4BC] bg-[#FFFDF8] px-3.5 py-2.5">
+              <span className="truncate text-sm font-semibold text-[#1B1B18]">
                 {user.name}
               </span>
               <StatusBadge
                 status={user.role === 'donor' ? 'available' : 'claimed'}
                 label={user.role === 'donor' ? 'Donor' : 'Receiver'}
-                showDot={false}
+                showIcon={false}
               />
             </div>
           ) : null}
@@ -192,10 +186,10 @@ export default function Navbar() {
                     to={item.to}
                     onClick={closeMobile}
                     className={({ isActive }) =>
-                      `block rounded-lg px-3 py-2.5 text-sm font-medium ${
+                      `block rounded-xl px-3.5 py-2.5 text-sm font-medium ${
                         isActive
-                          ? 'bg-emerald-50 text-emerald-800'
-                          : 'text-slate-700 hover:bg-slate-100'
+                          ? 'bg-[#1F3D2B]/10 font-semibold text-[#1F3D2B]'
+                          : 'text-[#57564E] hover:bg-[#EFE8D8] hover:text-[#1B1B18]'
                       }`
                     }
                   >
@@ -205,7 +199,7 @@ export default function Navbar() {
                   <a
                     href={item.href}
                     onClick={closeMobile}
-                    className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                    className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#57564E] hover:bg-[#EFE8D8] hover:text-[#1B1B18]"
                   >
                     {item.label}
                   </a>
@@ -214,7 +208,7 @@ export default function Navbar() {
             ))}
           </ul>
 
-          <div className="mt-4 border-t border-slate-100 pt-4">
+          <div className="mt-4 border-t border-[#E5DEC9] pt-4">
             {isAuthenticated ? (
               <Button
                 variant="outline"
@@ -222,6 +216,7 @@ export default function Navbar() {
                 className="w-full"
                 onClick={handleLogout}
               >
+                <LogOut aria-hidden="true" className="h-4 w-4" />
                 Log out
               </Button>
             ) : (
@@ -230,7 +225,7 @@ export default function Navbar() {
                   Log in
                 </Button>
                 <Button variant="primary" size="md" to="/signup" onClick={closeMobile}>
-                  Sign up
+                  Get Started
                 </Button>
               </div>
             )}

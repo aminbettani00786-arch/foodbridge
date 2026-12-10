@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
+import { CheckCircle2, Pencil, Plus, Sprout, Trash2 } from 'lucide-react';
 import {
+  AppShell,
   Button,
   Card,
   Input,
   Modal,
-  Navbar,
   Spinner,
   StatusBadge,
   useToast,
@@ -12,8 +13,8 @@ import {
 import { useAuth } from '../context/AuthContext.jsx';
 import {
   FOOD_CATEGORIES,
-  formatCountdown,
   formatReadableDateTime,
+  formatShortCountdown,
   sortListingsClient,
   toDateTimeLocalValue,
 } from '../utils/listings.js';
@@ -26,7 +27,6 @@ export default function MyListings() {
   const [loading, setLoading] = useState(true);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
-  // Add / Edit modal state
   const [formOpen, setFormOpen] = useState(false);
   const [editingListing, setEditingListing] = useState(null);
   const [form, setForm] = useState({
@@ -39,11 +39,8 @@ export default function MyListings() {
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
-  // Delete confirmation modal state
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
-
-  // Mark collected busy state
   const [collectingId, setCollectingId] = useState(null);
 
   useEffect(() => {
@@ -234,185 +231,269 @@ export default function MyListings() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <Navbar />
+    <AppShell>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#4C9A57]">
+            Donor Workspace
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#1B1B18] sm:text-4xl">
+            My Listings
+          </h1>
+          <p className="mt-1 text-sm text-[#57564E]">
+            Post surplus food, update pickup windows, and confirm collections.
+          </p>
+        </div>
+        <Button variant="primary" size="md" onClick={openAddModal}>
+          <Plus aria-hidden="true" className="h-4 w-4" />
+          Add Listing
+        </Button>
+      </div>
 
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-              My Listings
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Post surplus food, update pickup windows, and confirm collections.
-            </p>
+      {loading ? (
+        <Card className="flex flex-col items-center justify-center gap-3 py-20">
+          <Spinner size="lg" label="Loading your listings" />
+          <p className="text-sm text-[#57564E]">Loading your surplus listings...</p>
+        </Card>
+      ) : listings.length === 0 ? (
+        <Card className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-3xl bg-[#F3EBDA] text-[#1F3D2B] ring-8 ring-[#FAF5EA]">
+            <Sprout aria-hidden="true" className="h-7 w-7 text-[#4C9A57]" />
           </div>
-          <Button variant="primary" size="md" onClick={openAddModal}>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              className="h-4 w-4"
-            >
-              <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
-            </svg>
+          <h2 className="font-display text-2xl font-semibold text-[#1B1B18]">
+            No food listings yet
+          </h2>
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-[#57564E]">
+            Share extra portions, baked goods, or fresh produce so nearby
+            shelters and community kitchens can claim them before expiry.
+          </p>
+          <Button variant="primary" className="mt-6" onClick={openAddModal}>
+            <Plus aria-hidden="true" className="h-4 w-4" />
             Add Listing
           </Button>
-        </div>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <StatusBadge
+              status="available"
+              label={`${listings.filter((l) => l.status === 'available').length} Available`}
+            />
+            <StatusBadge
+              status="claimed"
+              label={`${listings.filter((l) => l.status === 'claimed').length} Claimed`}
+            />
+            <StatusBadge
+              status="collected"
+              label={`${listings.filter((l) => l.status === 'collected').length} Collected`}
+            />
+          </div>
 
-        {loading ? (
-          <Card className="flex flex-col items-center justify-center gap-3 py-20">
-            <Spinner size="lg" label="Loading your listings" />
-            <p className="text-sm text-slate-500">Loading your surplus listings...</p>
-          </Card>
-        ) : listings.length === 0 ? (
-          <Card className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                className="h-6 w-6"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 4.5v15m7.5-7.5h-15"
-                />
-              </svg>
-            </div>
-            <h2 className="text-lg font-semibold text-slate-900">
-              No food listings yet
-            </h2>
-            <p className="mt-1 max-w-md text-sm text-slate-600">
-              Share extra portions, baked goods, or fresh produce so nearby
-              shelters and community kitchens can claim them before expiry.
-            </p>
-            <Button variant="primary" className="mt-6" onClick={openAddModal}>
-              Add Listing
-            </Button>
-          </Card>
-        ) : (
-          <Card padding="none" className="overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <caption className="visually-hidden">
-                  Your posted surplus food listings
-                </caption>
-                <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                  <tr>
-                    <th scope="col" className="px-5 py-3.5">
-                      Food Item
-                    </th>
-                    <th scope="col" className="px-4 py-3.5">
-                      Category
-                    </th>
-                    <th scope="col" className="px-4 py-3.5">
-                      Quantity
-                    </th>
-                    <th scope="col" className="px-4 py-3.5">
-                      Area
-                    </th>
-                    <th scope="col" className="px-4 py-3.5">
-                      Expiry
-                    </th>
-                    <th scope="col" className="px-4 py-3.5">
-                      Status
-                    </th>
-                    <th scope="col" className="px-5 py-3.5 text-right">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
-                  {listings.map((item) => {
-                    const countdown = formatCountdown(item.expiry_time, nowMs);
-                    return (
-                      <tr key={item.id} className="hover:bg-slate-50/70">
-                        <td className="px-5 py-4">
-                          <p className="font-semibold text-slate-950">
-                            {item.title}
+          {/* Mobile Stacked Cards */}
+          <div className="space-y-4 md:hidden">
+            {listings.map((item) => {
+              const countdown = formatShortCountdown(item.expiry_time, nowMs);
+              return (
+                <Card key={item.id} className="space-y-4 p-5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#4C9A57]">
+                        {item.category}
+                      </p>
+                      <h2 className="mt-0.5 font-display text-lg font-semibold text-[#1B1B18]">
+                        {item.title}
+                      </h2>
+                    </div>
+                    <StatusBadge status={item.status} />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57564E]">
+                    <span className="font-semibold text-[#1B1B18]">
+                      {item.quantity} · {item.area}
+                    </span>
+                    <span
+                      className={
+                        item.urgency === 'urgent'
+                          ? 'font-semibold text-[#E4572E]'
+                          : 'font-medium text-[#57564E]'
+                      }
+                    >
+                      {countdown}
+                    </span>
+                  </div>
+
+                  {item.claimed_by_name ? (
+                    <p className="text-xs font-medium text-[#8A5408]">
+                      Claimed by {item.claimed_by_name}
+                    </p>
+                  ) : null}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5DEC9] pt-3">
+                    <div>
+                      {item.status === 'claimed' ? (
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          loading={collectingId === item.id}
+                          onClick={() => handleMarkCollected(item)}
+                        >
+                          <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+                          Mark as Collected
+                        </Button>
+                      ) : (
+                        <StatusBadge status={item.urgency} />
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(item)}
+                        aria-label={`Edit ${item.title}`}
+                        title="Edit listing"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#D8D0BE] bg-[#FFFDF8] text-[#1B1B18] transition-all hover:border-[#1F3D2B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3D2B]"
+                      >
+                        <Pencil aria-hidden="true" className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(item)}
+                        aria-label={`Delete ${item.title}`}
+                        title="Delete listing"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#E4572E]/35 bg-[#E4572E]/10 text-[#B83B17] transition-all hover:bg-[#E4572E] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4572E]"
+                      >
+                        <Trash2 aria-hidden="true" className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table */}
+          <Card padding="none" className="hidden overflow-hidden md:block">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-[#E5DEC9] text-left text-sm">
+              <caption className="visually-hidden">
+                Your posted surplus food listings
+              </caption>
+              <thead className="bg-[#F3EBDA]/80 text-xs font-bold uppercase tracking-wider text-[#57564E]">
+                <tr>
+                  <th scope="col" className="px-5 py-4">
+                    Food Item
+                  </th>
+                  <th scope="col" className="px-4 py-4">
+                    Category
+                  </th>
+                  <th scope="col" className="px-4 py-4">
+                    Quantity
+                  </th>
+                  <th scope="col" className="px-4 py-4">
+                    Area
+                  </th>
+                  <th scope="col" className="px-4 py-4">
+                    Expiry
+                  </th>
+                  <th scope="col" className="px-4 py-4">
+                    Status
+                  </th>
+                  <th scope="col" className="px-5 py-4 text-right">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5DEC9]/70 bg-[#FFFDF8]">
+                {listings.map((item) => {
+                  const countdown = formatShortCountdown(item.expiry_time, nowMs);
+                  return (
+                    <tr key={item.id} className="transition-colors hover:bg-[#FAF5EA]/70">
+                      <td className="px-5 py-4">
+                        <p className="font-display font-semibold text-[#1B1B18]">
+                          {item.title}
+                        </p>
+                        {item.claimed_by_name ? (
+                          <p className="mt-0.5 text-xs font-medium text-[#8A5408]">
+                            Claimed by {item.claimed_by_name}
                           </p>
-                          {item.claimed_by_name ? (
-                            <p className="mt-0.5 text-xs text-sky-700">
-                              Claimed by {item.claimed_by_name}
-                            </p>
+                        ) : null}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-4 text-[#57564E]">
+                        {item.category}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-4 font-semibold text-[#1B1B18]">
+                        {item.quantity}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-4 text-[#57564E]">
+                        {item.area}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-4">
+                        <div className="flex flex-col items-start gap-1">
+                          <StatusBadge status={item.urgency} />
+                          <span
+                            className={`text-xs ${
+                              item.urgency === 'urgent'
+                                ? 'font-semibold text-[#E4572E]'
+                                : 'text-[#57564E]'
+                            }`}
+                          >
+                            {countdown} · {formatReadableDateTime(item.expiry_time)}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-4">
+                        <StatusBadge status={item.status} />
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-4 text-right">
+                        <div className="inline-flex items-center justify-end gap-2">
+                          {item.status === 'claimed' ? (
+                            <Button
+                              size="sm"
+                              variant="primary"
+                              loading={collectingId === item.id}
+                              onClick={() => handleMarkCollected(item)}
+                            >
+                              <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+                              Mark as Collected
+                            </Button>
                           ) : null}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-4 text-slate-700">
-                          {item.category}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-4 font-medium text-slate-900">
-                          {item.quantity}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-4 text-slate-700">
-                          {item.area}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-4">
-                          <div className="flex flex-col items-start gap-1">
-                            <StatusBadge status={item.urgency} />
-                            <span
-                              className={`text-xs ${
-                                item.urgency === 'urgent'
-                                  ? 'font-semibold text-red-700'
-                                  : 'text-slate-500'
-                              }`}
-                            >
-                              {countdown} · {formatReadableDateTime(item.expiry_time)}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-4">
-                          <StatusBadge status={item.status} />
-                        </td>
-                        <td className="whitespace-nowrap px-5 py-4 text-right">
-                          <div className="inline-flex items-center justify-end gap-2">
-                            {item.status === 'claimed' ? (
-                              <Button
-                                size="sm"
-                                variant="primary"
-                                loading={collectingId === item.id}
-                                onClick={() => handleMarkCollected(item)}
-                              >
-                                Mark as Collected
-                              </Button>
-                            ) : null}
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => openEditModal(item)}
-                            >
-                              Edit
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="danger"
-                              onClick={() => setDeleteTarget(item)}
-                            >
-                              Delete
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        )}
-      </main>
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(item)}
+                            aria-label={`Edit ${item.title}`}
+                            title="Edit listing"
+                            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#D8D0BE] bg-[#FFFDF8] text-[#1B1B18] transition-all hover:-translate-y-0.5 hover:border-[#1F3D2B] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3D2B]"
+                          >
+                            <Pencil aria-hidden="true" className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(item)}
+                            aria-label={`Delete ${item.title}`}
+                            title="Delete listing"
+                            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#E4572E]/35 bg-[#E4572E]/10 text-[#B83B17] transition-all hover:-translate-y-0.5 hover:bg-[#E4572E] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4572E]"
+                          >
+                            <Trash2 aria-hidden="true" className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+        </div>
+      )}
 
-      {/* Add / Edit Listing Modal */}
       <Modal
         open={formOpen}
         onClose={() => setFormOpen(false)}
         title={editingListing ? 'Edit Food Listing' : 'Add Surplus Listing'}
         description={
           editingListing
-            ? 'Update pickup details or extend the expiry window.'
+            ? 'Update pickup details or adjust the expiry window.'
             : 'Share surplus food so nearby receivers can claim it in time.'
         }
         footer={
@@ -502,7 +583,6 @@ export default function MyListings() {
         </form>
       </Modal>
 
-      {/* Delete Confirmation Modal */}
       <Modal
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
@@ -529,14 +609,14 @@ export default function MyListings() {
           </>
         }
       >
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-[#57564E]">
           Are you sure you want to delete{' '}
-          <span className="font-semibold text-slate-950">
+          <span className="font-semibold text-[#1B1B18]">
             {deleteTarget?.title}
           </span>
           ? Receivers will no longer be able to view or claim it.
         </p>
       </Modal>
-    </div>
+    </AppShell>
   );
 }
