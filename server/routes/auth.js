@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
 import db from '../db.js';
-import { JWT_SECRET } from '../middleware/auth.js';
+import { JWT_SECRET, authenticate } from '../middleware/auth.js';
 
 const router = Router();
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -106,6 +106,10 @@ router.post('/login', (req, res) => {
   const { password: _password, ...user } = userRecord;
   const token = signUserToken(user);
   return res.status(200).json({ token, user });
+});
+
+router.get('/me', authenticate, (req, res) => {
+  return res.status(200).json({ user: req.user });
 });
 
 export default router;
