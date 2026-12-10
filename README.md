@@ -193,4 +193,5 @@ All seeded accounts share the password **`password123`**:
 ## Team
 
 **Team FoodBridge**
-- *Add team member names & roles here*
+- **Muhammad Amin** — Team Lead
+- **Mustansaar Saeed** — Team Member

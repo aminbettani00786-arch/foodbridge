@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
 import db, { FOOD_CATEGORIES } from './db.js';
 
@@ -282,7 +284,7 @@ function buildListings(donorIds, receiverIds) {
   ];
 }
 
-function seed() {
+export function seedDatabase() {
   const insertUser = db.prepare(`
     INSERT INTO users (name, email, password, role, phone, area)
     VALUES (@name, @email, @password, @role, @phone, @area)
@@ -353,4 +355,23 @@ function seed() {
   console.log('Listings by category:', categorySummary);
 }
 
-seed();
+/**
+ * Seeds the database automatically on startup when no users exist yet.
+ */
+export function seedIfEmpty() {
+  const row = db.prepare('SELECT COUNT(*) AS count FROM users').get();
+  if ((row?.count ?? 0) === 0) {
+    console.log('Database has no users; running initial demo seed...');
+    seedDatabase();
+    return true;
+  }
+  return false;
+}
+
+const isDirectRun =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectRun) {
+  seedDatabase();
+}
