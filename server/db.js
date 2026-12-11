@@ -7,7 +7,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const dbPath = process.env.DB_PATH
   ? path.resolve(process.env.DB_PATH)
-  : path.join(__dirname, 'data', 'surplus-food.db');
+  : process.env.VERCEL
+    ? '/tmp/foodbridge.db'
+    : path.join(__dirname, 'data', 'surplus-food.db');
 
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
